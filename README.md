@@ -1,3 +1,17 @@
+> **gitkb fork.** Branch `gitkb-v5.0.0-utf8` is upstream `v5.0.0` (`45996ed1f6d02564a971a2fa1b5860e934307cf7`)
+> plus one change to the bundle `dist/index.js`, in `createFileOnNewBranch`:
+> `Buffer.from(contents, 'binary')` → `Buffer.from(contents, 'utf8')`.
+>
+> Why: release notes longer than a PR body (65,536 characters) are saved to `release-notes.md` on a side
+> branch. release-please (17.6.0 bundled here, still in 17.11.2) encodes that file with `'binary'`, which keeps
+> only the low byte of each character, and reads it back as UTF-8, so every character above U+00FF is damaged
+> (`⚠` becomes `�`, `…` becomes `&`). The damaged file makes every run rewrite the release PR, and on merge it
+> becomes the GitHub release's notes. Upstream fixes: googleapis/release-please#2954 and #2961.
+>
+> `dist/` was edited by hand, not rebuilt with ncc (a rebuild would drop the patch). gitkb/workflows pins this
+> branch's commit by SHA. Return to upstream `googleapis/release-please-action` as soon as a release of it
+> bundles a release-please with the fix. Actions are disabled on this fork; it holds no secrets.
+
 # Release Please Action
 
 [![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-yellow.svg)](https://conventionalcommits.org)
