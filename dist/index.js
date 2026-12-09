@@ -105876,6 +105876,7 @@ function parseInputs() {
         skipGitHubRelease: getOptionalBooleanInput('skip-github-release'),
         skipGitHubPullRequest: getOptionalBooleanInput('skip-github-pull-request'),
         skipLabeling: getOptionalBooleanInput('skip-labeling'),
+        forceUpdate: getOptionalBooleanInput('force-update'),
         fork: getOptionalBooleanInput('fork'),
         includeComponentInTag: getOptionalBooleanInput('include-component-in-tag'),
         changelogHost: core.getInput('changelog-host') || DEFAULT_GITHUB_SERVER_URL,
@@ -105906,6 +105907,7 @@ function loadOrBuildManifest(github, inputs) {
         }, {
             fork: inputs.fork,
             skipLabeling: inputs.skipLabeling,
+            alwaysUpdate: inputs.forceUpdate,
         }, inputs.path);
     }
     const manifestOverrides = inputs.fork || inputs.skipLabeling
@@ -105915,7 +105917,7 @@ function loadOrBuildManifest(github, inputs) {
         }
         : {};
     core.debug('Loading manifest from config file');
-    return release_please_1.Manifest.fromManifest(github, github.repository.defaultBranch, inputs.configFile, inputs.manifestFile, manifestOverrides).then(manifest => {
+    return release_please_1.Manifest.fromManifest(github, github.repository.defaultBranch, inputs.configFile, inputs.manifestFile, inputs.forceUpdate ? { ...manifestOverrides, alwaysUpdate: true } : manifestOverrides).then(manifest => {
         // Override changelogHost for all paths if provided as action input and different from default
         if (inputs.changelogHost && inputs.changelogHost !== DEFAULT_GITHUB_SERVER_URL) {
             core.debug(`Overriding changelogHost to: ${inputs.changelogHost}`);
