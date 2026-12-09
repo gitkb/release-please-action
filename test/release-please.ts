@@ -236,6 +236,22 @@ describe('release-please-action', () => {
         sinon.assert.calledOnce(fakeManifest.createReleases);
         sinon.assert.calledOnce(fakeManifest.createPullRequests);
       });
+      it('preserves the repository update policy by default', async () => {
+        restoreEnv = mockInputs({'skip-github-release': 'true'});
+        fakeManifest.createPullRequests.resolves([]);
+        await action.main(fetch);
+        sinon.assert.match(Object.keys(fromManifestStub.lastCall.args[4]), []);
+      });
+      it('forces a refresh even when the generated PR body is unchanged', async () => {
+        restoreEnv = mockInputs({
+          'skip-github-release': 'true',
+          'force-update': 'true',
+        });
+        fakeManifest.createPullRequests.resolves([]);
+        await action.main(fetch);
+        sinon.assert.match(fromManifestStub.lastCall.args[4], {alwaysUpdate: true});
+        sinon.assert.calledOnce(fakeManifest.createPullRequests);
+      });
       it('skips creating releases if skip-github-release specified', async () => {
         restoreEnv = mockInputs({
           'skip-github-release': 'true',

@@ -40,6 +40,7 @@ interface ActionInputs {
   skipGitHubRelease?: boolean;
   skipGitHubPullRequest?: boolean;
   skipLabeling?: boolean;
+  forceUpdate?: boolean;
   fork?: boolean;
   includeComponentInTag?: boolean;
   changelogHost: string;
@@ -64,6 +65,7 @@ function parseInputs(): ActionInputs {
     skipGitHubRelease: getOptionalBooleanInput('skip-github-release'),
     skipGitHubPullRequest: getOptionalBooleanInput('skip-github-pull-request'),
     skipLabeling: getOptionalBooleanInput('skip-labeling'),
+    forceUpdate: getOptionalBooleanInput('force-update'),
     fork: getOptionalBooleanInput('fork'),
     includeComponentInTag: getOptionalBooleanInput('include-component-in-tag'),
     changelogHost: core.getInput('changelog-host') || DEFAULT_GITHUB_SERVER_URL,
@@ -104,6 +106,7 @@ function loadOrBuildManifest(
       {
         fork: inputs.fork,
         skipLabeling: inputs.skipLabeling,
+        alwaysUpdate: inputs.forceUpdate,
       },
       inputs.path
     );
@@ -120,7 +123,7 @@ function loadOrBuildManifest(
     github.repository.defaultBranch,
     inputs.configFile,
     inputs.manifestFile,
-    manifestOverrides
+    inputs.forceUpdate ? {...manifestOverrides, alwaysUpdate: true} : manifestOverrides
   ).then(manifest => {
     // Override changelogHost for all paths if provided as action input and different from default
     if (inputs.changelogHost && inputs.changelogHost !== DEFAULT_GITHUB_SERVER_URL) {
